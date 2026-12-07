@@ -6,6 +6,7 @@ PA collects evidence hourly and runs long-only stock research in response to a B
 
 - [Project walkthrough and first run](docs/first-run.md)
 - [Installation, k3s verification, and rollback](docs/runbook.md)
+- [Linux, Tailscale, k3s, and OMV hardening](docs/security-hardening.md)
 - [Operational status and recovery](docs/operations.md)
 - [Base44 patch and outbound contract](docs/base44-patch.md)
 - [n8n exports, credential binding, and publishing](n8n/README.md)

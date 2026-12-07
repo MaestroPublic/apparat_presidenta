@@ -1,4 +1,4 @@
-# PA backend 0.1.0 release verification
+# PA backend release verification
 
 | Check | Result |
 |---|---|
@@ -7,7 +7,9 @@
 | Operator recovery | Verified that terminal archive and Base44 jobs can be repaired, a delivery receipt can be reconciled without another send, and a stuck run can be fenced and archived. Repairs preserved the committed artifacts and updated the final run mirror. |
 | n8n workflow compatibility | Imported and re-exported all seven workflows on n8n 2.49.7 using a disposable PostgreSQL database. Verified actual workflow and credential IDs, connections, service origin, and dispatcher links. Executed Collection through the shared dispatcher and authenticated HTTP node against a synthetic loopback stub with the standalone CLI. |
 | Deployment resources | Rendered both k3s overlays with kubectl 1.36.0, including the release-specific owner migration Job. The overlays preserve the owner services and target a private backend with a separately provisioned OMV archive. |
-| Owner deployment | Container build and push, k3s queue-mode execution, server dry-run, cross-node OMV restore, and live external smoke tests remain owner-environment checks. The deployed n8n version and real OHLCV interface remain unverified. |
+| Isolated local k3s fixture | On k3s v1.36.3+k3s1, deployed separate PostgreSQL, Redis, and n8n 2.49.7 main and worker. Imported all seven workflows, kept the six schedules inactive, and verified manual Collection execution on the worker and HTTP 200 from PA. Migrated a fresh database, admitted a synthetic run, restarted the PA pod, and completed the same run as `SIGNALS_SELECTED`. Verified the archive manifest and four files by SHA-256. A second run closed as `INSUFFICIENT_REPORTS`. |
+| Fixture image repair | The first locally built image inherited private source-file modes from the build context. To exercise the fixture while preserving the service's non-root identity, the API and migration Job used a temporary checksummed, read-only mount of the verified release source. Release 0.1.1 pins the Python base and sets runtime-readable modes during the build. The fixture result does not establish that the corrected image has been installed in k3s. |
+| Owner deployment | Production image distribution, owner PSS and network enforcement, cross-node OMV restore, and live external smoke tests remain owner-environment checks. The owner n8n version and real OHLCV interface remain unverified. |
 
 Production activation needs the owner Base44 patch and approved configuration, a representative OHLCV sample, reachable local model endpoints, approved source mappings, and provisioned storage. Live setup publication and feedback each have a separate configuration gate. Source types that need a provider-specific method or authentication flow must be connected through an approved normalized feed or a provider adapter before they count as covered.
 

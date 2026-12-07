@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pa-backend
-          image: pa-backend:0.1.0
+          image: pa-backend:0.1.1
           envFrom:
             - configMapRef:
                 name: pa-runtime

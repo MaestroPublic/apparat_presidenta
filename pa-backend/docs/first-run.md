@@ -57,8 +57,9 @@ k get storageclass local-path
 Build for the architecture listed on the target nodes. Replace the registry and namespace in the example with a repository you can push to. Save the digest Docker reports and set it in `pa-backend/k3s/fixture/kustomization.yaml` in your deployment checkout. This tells k3s which exact PA build to start. The `newName` is the repository without a tag, and `digest` is the `sha256:...` value. Remove the example `newTag` when setting the digest. Use the [runbook](runbook.md) for registry and pod settings. [Docker platform builds](https://docs.docker.com/build/building/multi-platform/)
 
 ```bash
-export PA_BUILT_IMAGE='YOUR_REGISTRY/YOUR_NAMESPACE/pa-backend:0.1.0'
+export PA_BUILT_IMAGE='YOUR_REGISTRY/YOUR_NAMESPACE/pa-backend:0.1.1'
 docker build -f pa-backend/Dockerfile -t "$PA_BUILT_IMAGE" .
+docker run --rm --entrypoint python "$PA_BUILT_IMAGE" -c 'import os; from pathlib import Path; import pa.api; assert os.getuid() == 10001; assert Path("tools/migrate.py").read_bytes(); assert Path("reference/02_AI_PROMPTS/MetaConsensus.md").read_bytes()'
 docker push "$PA_BUILT_IMAGE"
 docker inspect "$PA_BUILT_IMAGE" --format '{{json .RepoDigests}}'
 ```
