@@ -23,7 +23,7 @@ K3S_FILES = (
 )
 PACKAGE_ROOT_FILES = ("README.md", "Dockerfile", "Dockerfile.dockerignore", "requirements.txt", ".gitignore")
 CHECKOUT_ROOT_FILES = ("README.md", ".gitignore", ".gitattributes")
-TEXT_SUFFIXES = {".dockerignore", ".example", ".json", ".md", ".py", ".sql", ".txt", ".yaml", ".yml"}
+TEXT_SUFFIXES = {".dockerignore", ".example", ".json", ".md", ".py", ".sh", ".sql", ".txt", ".yaml", ".yml"}
 
 
 def files():
