@@ -75,26 +75,30 @@ Check recovery by interrupting the fixture worker while it has a leased task, re
 
 ## Owner preflight and rollout
 
+Complete the access, backup, and firewall checks in the [security hardening runbook](security-hardening.md) before making changes to the owner environment.
+
 1. Collect current k3s resource and version information. Inspect n8n main and worker versions, their prior termination reasons, Redis, PostgreSQL server version and volume configuration, and recent events before taking over any workflow schedules. Confirm the target cluster context and test that worker-side DNS and credentials can call the private PA service. Confirm the owner PostgreSQL role and database names from the deployment's secret store.
 2. Make a consistent database dump and restore a copy into staging. Create a dedicated runtime login for the PA service and a migration credential that can create the PA schema and inspect the database catalog. Use `\password` in psql or an approved secret-management path. The runtime role must have no ownership or superuser rights. Run the migrator with `--legacy` against an existing restored baseline, check its resulting schema, and compare row counts and representative historical identifiers. The existing public tables stay intact. For a fresh database run the migration job as supplied.
 3. Create the owner namespace. Provision a dedicated retained NFS archive on OpenMediaVault using the example PV and PVC as a template. Configure the export so UID/GID 10001 can write without changing ownership of unrelated shares. Verify mount, write, read, atomic rename, checksum, and reschedule on different eligible nodes. Ensure the actual owner ingress policy matches its n8n namespace and pod labels. Apply the [Base44 patch](base44-patch.md) in a test app and verify its outbound contract.
 4. Verify the service's external adapters from the owner environment. Keep actionable publishing disabled while doing this: check approved provider and collection routes, a Firefox browser session with cleanup, exact Ollama model names and structured responses for all five roles, the OHLCV sample and freshness, and Rocket.Chat access to the designated test room. Validate the approved strategy and the separate feedback policy. Record failure of any dependency by its name.
-5. Set the owner image digest and prepare the owner configuration from the example. Use a new Job name in [migration-release.yaml](../k3s/owner/migration-release.yaml) whenever the migration image, command, or pod specification changes. Set `PA_OWNER_MIGRATION_JOB` to that exact name before deployment. Completed Jobs remain available for audit and their pod specifications are immutable. The included overlay name is `pa-migrate-0-1-0`. Store runtime settings and credentials in the owner secret store. Create the objects below with local paths to approved files. For a legacy database, add `--legacy` to the migration container command in the release overlay after the restored-copy check. Preserve the original baseline export and its checksum.
+5. Set the owner image digest and prepare the owner configuration from the example. Use a new Job name in [migration-release.yaml](../k3s/owner/migration-release.yaml) whenever the migration image, command, or pod specification changes. Set `PA_OWNER_MIGRATION_JOB` to that exact name before deployment. Completed Jobs remain available for audit and their pod specifications are immutable. The included overlay name is `pa-migrate-0-1-1`. Store runtime settings and credentials in the owner secret store. Create the objects below with local paths to approved files. For a legacy database, add `--legacy` to the migration container command in the release overlay after the restored-copy check. Preserve the original baseline export and its checksum.
 
 ```sh
+: "${PA_OWNER_CONTEXT:?Set the verified owner Kubernetes context}"
 : "${PA_OWNER_MIGRATION_JOB:?Set the migration Job name from migration-release.yaml}"
-kubectl apply -f pa-backend/k3s/owner/namespace.yaml
-kubectl apply -f "$PA_OMV_PV_MANIFEST"
-kubectl -n pa create configmap pa-owner-config --from-file=runtime.json="$PA_RUNTIME_JSON"
-kubectl -n pa create secret generic pa-runtime --from-env-file="$PA_RUNTIME_ENV"
-kubectl -n pa create secret generic pa-migration --from-env-file="$PA_MIGRATION_ENV"
-kubectl apply --dry-run=server -k pa-backend/k3s/owner
-kubectl apply -k pa-backend/k3s/owner
-kubectl -n pa wait --for=condition=complete "job/$PA_OWNER_MIGRATION_JOB" --timeout=300s
-kubectl -n pa rollout status deployment/pa-backend --timeout=300s
+k() { kubectl --context "$PA_OWNER_CONTEXT" "$@"; }
+k apply -f pa-backend/k3s/owner/namespace.yaml
+k apply -f "$PA_OMV_PV_MANIFEST"
+k -n pa create configmap pa-owner-config --from-file=runtime.json="$PA_RUNTIME_JSON"
+k -n pa create secret generic pa-runtime --from-env-file="$PA_RUNTIME_ENV"
+k -n pa create secret generic pa-migration --from-env-file="$PA_MIGRATION_ENV"
+k apply --dry-run=server -k pa-backend/k3s/owner
+k apply -k pa-backend/k3s/owner
+k -n pa wait --for=condition=complete "job/$PA_OWNER_MIGRATION_JOB" --timeout=300s
+k -n pa rollout status deployment/pa-backend --timeout=300s
 ```
 
-6. Import into the checked n8n project with the owner credential and `--namespace n8n --installation owner --service-origin http://pa-backend.pa.svc.cluster.local:8000`. Verify the links while inactive. Run one manual owner-approved shadow run with live evidence and a designated test sink. Confirm no production room is configured for that run. Require an accepted result, actual worker execution, operational evidence, archive checksums, and test-app mirror state before enabling production.
+6. Import into the checked n8n project with the owner credential and `--context "$PA_OWNER_CONTEXT" --namespace n8n --installation owner --service-origin http://pa-backend.pa.svc.cluster.local:8000`. Verify the links while inactive. Run one manual owner-approved shadow run with live evidence and a designated test sink. Confirm no production room is configured for that run. Require an accepted result, actual worker execution, operational evidence, archive checksums, and test-app mirror state before enabling production.
 7. Publish the **Tick dispatcher** first and then publish collection and enrichment. On n8n 2.x use `n8n publish:workflow --id=<id>` inside the n8n main container or publish through the editor. Use the verified target-version command for other versions. Enable the bridge, research, and publication schedules after the final smoke run, then enable action signals only after the strategy and OHLCV gates pass. Enable delayed feedback after its separate policy check. Disable an older equivalent schedule before publishing its replacement.
 
 ## Backups and restore rehearsal

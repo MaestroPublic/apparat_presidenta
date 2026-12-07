@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: wait-for-postgres
-          image: pa-backend:0.1.0
+          image: pa-backend:0.1.1
           command: ["python", "tools/wait_for_postgres.py"]
           envFrom:
             - secretRef:
@@ -41,7 +41,7 @@ spec:
               memory: 128Mi
       containers:
         - name: migrate
-          image: pa-backend:0.1.0
+          image: pa-backend:0.1.1
           command: ["python", "tools/migrate.py"]
           envFrom:
             - secretRef:

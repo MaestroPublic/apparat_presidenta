@@ -7,12 +7,20 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 PACKAGE = Path(__file__).resolve().parents[1]
 WORKSPACE = PACKAGE.parent
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 PROMPTS = (
     "FedMeta_aiprompt.md", "PublicMeta_aiprompt.md", "TimelyMeta_aiprompt.md",
     "InsiderMeta_aiprompt.md", "MetaConsensus.md",
 )
-PACKAGE_DIRS = ("docs", "fixtures", "k3s", "migrations", "n8n", "pa", "specs", "tests", "tools")
+PACKAGE_DIRS = ("docs", "fixtures", "migrations", "n8n", "pa", "specs", "tests", "tools")
+K3S_FILES = (
+    "base/deployment.yaml", "base/kustomization.yaml", "base/migration.yaml",
+    "fixture/kustomization.yaml", "fixture/n8n.yaml", "fixture/namespace.yaml",
+    "fixture/network.yaml", "fixture/postgres.yaml", "fixture/redis.yaml", "fixture/storage.yaml",
+    "owner/config-mount.yaml", "owner/ingress-policy.yaml", "owner/kustomization.yaml",
+    "owner/migration-release.yaml", "owner/migration.env.example", "owner/namespace.yaml",
+    "owner/omv-pv.example.yaml", "owner/runtime.env.example", "owner/runtime.example.json",
+)
 PACKAGE_ROOT_FILES = ("README.md", "Dockerfile", "Dockerfile.dockerignore", "requirements.txt", ".gitignore")
 CHECKOUT_ROOT_FILES = ("README.md", ".gitignore", ".gitattributes")
 TEXT_SUFFIXES = {".dockerignore", ".example", ".json", ".md", ".py", ".sql", ".txt", ".yaml", ".yml"}
@@ -20,6 +28,7 @@ TEXT_SUFFIXES = {".dockerignore", ".example", ".json", ".md", ".py", ".sql", ".t
 
 def files():
     selected = [PACKAGE / name for name in PACKAGE_ROOT_FILES]
+    selected.extend(PACKAGE / "k3s" / name for name in K3S_FILES)
     selected.extend(WORKSPACE / name for name in CHECKOUT_ROOT_FILES)
     selected.extend(WORKSPACE / "02_AI_PROMPTS" / name for name in PROMPTS)
     selected.extend((WORKSPACE / "03_DATABASE").rglob("*.sql"))
@@ -44,6 +53,7 @@ def main():
                     raise ValueError(f"Release input must be a regular workspace file: {path.name}")
                 relative = path.relative_to(WORKSPACE)
                 entry = ZipInfo(relative.as_posix(), date_time=(1980, 1, 1, 0, 0, 0))
+                entry.create_system = 3
                 entry.external_attr = 0o100644 << 16
                 data = path.read_bytes()
                 if relative.parts[0] != "03_DATABASE" and (path.suffix in TEXT_SUFFIXES or path.name in (".gitignore", ".gitattributes", "Dockerfile")):
