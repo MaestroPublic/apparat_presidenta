@@ -1,0 +1,79 @@
+{
+  "name": "PA | Tick dispatcher",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "kind",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "57f69000-649a-43b3-8906-000000000001",
+      "name": "Tick input",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'PA_SERVICE_ORIGIN/v1/ticks/' + $json.kind }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 780000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "id": "57f69000-649a-43b3-8906-000000000002",
+      "name": "PA service",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "PA_CREDENTIAL_ID",
+          "name": "PA_CREDENTIAL_NAME"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Tick input": {
+      "main": [
+        [
+          {
+            "node": "PA service",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "executionTimeout": 900,
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "environment": "PRODUCTION",
+  "technical": {"input_verified": false},
+  "publishing": {
+    "signals_enabled": false,
+    "room_id": "",
+    "send_no_signal": false,
+    "send_failure": false
+  },
+  "operational": {
+    "max_attempts": 3,
+    "lease_seconds": 180,
+    "jobs_per_tick": 4,
+    "report_evidence_limit": 40,
+    "max_dec_tasks": 8,
+    "max_dec_depth": 2,
+    "max_candidates": 50,
+    "market_lookback": 120
+  },
+  "use_bundled_prompts": false,
+  "bundled_prompts_approved": false,
+  "prompts": {},
+  "models": {},
+  "sources": [],
+  "strategy": {"approved": false, "version": "", "instructions": "", "setup_policy": {}},
+  "feedback": {"approved": false, "version": ""}
+}

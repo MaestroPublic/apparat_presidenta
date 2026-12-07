@@ -1,0 +1,14 @@
+{
+  "environment": "TEST",
+  "technical": {"input_verified": true},
+  "publishing": {"signals_enabled": true, "room_id": "fixture-room", "send_no_signal": true, "send_failure": true},
+  "operational": {"jobs_per_tick": 8, "max_dec_tasks": 6, "max_dec_depth": 2, "retry_unavailable_risk": true},
+  "strategy": {"approved": true, "version": "fixture-v1", "instructions": "Synthetic evidence only. Demonstrate long setup geometry.", "setup_policy": {"entry": "Fixture range", "target": "Fixture target", "stop": "Fixture stop", "invalidation": "Fixture invalidation"}},
+  "feedback": {"approved": true, "version": "fixture-feedback-v1", "method": "daily_bar_target_and_stop_v1", "horizon_days": 7},
+  "sources": [
+    {"key": "fixture-fed", "domain": "fed", "enabled": true, "parser_key": "json_items", "normalize_findings": true},
+    {"key": "fixture-public", "domain": "public", "enabled": true, "parser_key": "json_items"},
+    {"key": "fixture-timely", "domain": "timely", "enabled": true, "parser_key": "json_items"},
+    {"key": "fixture-insider", "domain": "insider", "enabled": true, "parser_key": "json_items"}
+  ]
+}

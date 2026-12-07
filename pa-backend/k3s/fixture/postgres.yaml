@@ -1,0 +1,91 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fixture-db-init
+data:
+  10-fixture.sh: |
+    #!/bin/sh
+    set -eu
+    psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 \
+      -v runtime_password="$PA_RUNTIME_PASSWORD" -v n8n_password="$DB_POSTGRESDB_PASSWORD" <<'SQL'
+    CREATE ROLE pa_fixture_runtime LOGIN PASSWORD :'runtime_password';
+    CREATE ROLE n8n_fixture LOGIN PASSWORD :'n8n_password';
+    CREATE DATABASE n8n_fixture OWNER n8n_fixture;
+    REVOKE CONNECT ON DATABASE n8n_fixture FROM PUBLIC;
+    REVOKE CONNECT ON DATABASE pa_fixture FROM PUBLIC;
+    GRANT CONNECT ON DATABASE pa_fixture TO pa_fixture_runtime;
+    SQL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fixture-postgres
+spec:
+  selector:
+    app.kubernetes.io/name: fixture-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: fixture-postgres
+spec:
+  serviceName: fixture-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fixture-postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fixture-postgres
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: postgres:18.6-bookworm
+          env:
+            - name: POSTGRES_USER
+              value: pa_fixture_owner
+            - name: POSTGRES_DB
+              value: pa_fixture
+          envFrom:
+            - secretRef:
+                name: fixture-postgres
+          ports:
+            - name: postgres
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -h
+                - "127.0.0.1"
+                - -U
+                - pa_fixture_owner
+                - -d
+                - pa_fixture
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: fixture-postgres
+        - name: init
+          configMap:
+            name: fixture-db-init
+            defaultMode: 0555

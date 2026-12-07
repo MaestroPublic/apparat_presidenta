@@ -1,0 +1,13 @@
+{
+  "request": {"request_id": "d1a4b9fe-a1de-4f8b-bef3-a1fb45e74ad0", "requested_at": "2026-12-06T12:00:00Z", "requested_by": "fixture-admin", "environment": "TEST"},
+  "scenarios": [
+    {"name": "degraded", "report_states": ["USABLE", "USABLE", "FAILED", "UNUSABLE"], "coverage": "DEGRADED", "eligible_risk_jobs": 2},
+    {"name": "pending", "report_states": ["USABLE", "USABLE", "PENDING", "UNUSABLE"], "coverage": null},
+    {"name": "insufficient", "report_states": ["USABLE", "FAILED", "FAILED", "UNUSABLE"], "coverage": "INSUFFICIENT"},
+    {"name": "cutoff", "ready_at": "2026-12-06T12:00:01Z", "belongs_to_ordinary_run": false},
+    {"name": "no_score", "score_response": {"status": "UNAVAILABLE", "score": null, "reason": "No usable observation", "evidence": []}},
+    {"name": "zero_score", "score_response": {"status": "SCORED", "score": 0, "reason": "Fixture observation", "evidence": [{"type": "evidence", "id": "9007199254740993", "revision": "1"}]}},
+    {"name": "long_geometry", "setup": {"entry_low": 10, "entry_high": 11, "target": 12, "stop": 9, "invalidation": "Fixture", "derivation": "Fixture method"}},
+    {"name": "uncertain_delivery", "first_attempt": "TIMEOUT_AFTER_ACCEPT", "second_action": "LOOKUP", "published_messages": 1}
+  ]
+}
