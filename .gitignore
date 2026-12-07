@@ -1,0 +1,16 @@
+# Local secrets and generated files for the project checkout.
+.env
+.env.*
+!.env.example
+*.local.env
+*.secret.env
+__pycache__/
+.pytest_cache/
+.venv/
+*.py[cod]
+/pa-backend/dist/
+/pa-backend/.local-pg/
+/pa-backend/.pa-local/
+/pa-backend/fixture-archive/
+/pa-backend/k3s/fixture/local/
+/pa-backend/k3s/owner/local/

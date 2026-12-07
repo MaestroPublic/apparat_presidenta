@@ -1,0 +1,31 @@
+# Substitute the OMV hostname and an existing, dedicated export before applying.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pa-omv-archive
+spec:
+  capacity:
+    storage: 20Gi
+  accessModes: ["ReadWriteMany"]
+  storageClassName: ""
+  persistentVolumeReclaimPolicy: Retain
+  mountOptions: ["nfsvers=4.1", "hard"]
+  claimRef:
+    namespace: pa
+    name: pa-archive
+  nfs:
+    server: omv.example.invalid
+    path: /export/pa-archive
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pa-archive
+  namespace: pa
+spec:
+  storageClassName: ""
+  accessModes: ["ReadWriteMany"]
+  volumeName: pa-omv-archive
+  resources:
+    requests:
+      storage: 20Gi

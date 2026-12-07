@@ -1,0 +1,17 @@
+**
+!pa-backend/
+!pa-backend/requirements.txt
+!pa-backend/pa/
+!pa-backend/pa/*.py
+!pa-backend/specs/
+!pa-backend/specs/**
+!pa-backend/fixtures/
+!pa-backend/fixtures/**
+!pa-backend/tools/
+!pa-backend/tools/*.py
+!pa-backend/migrations/
+!pa-backend/migrations/**
+!02_AI_PROMPTS/
+!02_AI_PROMPTS/*.md
+**/__pycache__/
+**/*.pyc

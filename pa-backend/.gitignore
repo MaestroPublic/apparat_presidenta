@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.local-pg/
+.pa-local/
+*.py[cod]
+.env
+.env.local
+dist/
+fixture-archive/
+k3s/fixture/local/
+k3s/owner/local/

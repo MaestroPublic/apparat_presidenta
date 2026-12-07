@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: pa-fixture
+resources:
+  - ../base
+  - namespace.yaml
+  - storage.yaml
+  - postgres.yaml
+  - redis.yaml
+  - n8n.yaml
+  - network.yaml
+configMapGenerator:
+  - name: pa-runtime
+    literals:
+      - PA_ENVIRONMENT=TEST
+      - PA_FIXTURE_MODE=true
+generatorOptions:
+  disableNameSuffixHash: true
+images:
+  - name: pa-backend
+    newName: registry.example.invalid/pa-backend
+    newTag: "0.1.0"

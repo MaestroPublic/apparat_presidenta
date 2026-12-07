@@ -1,0 +1,21 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Presidential Apparatus internal API", "version": "1.0.0"},
+  "security": [{"bearer": []}],
+  "paths": {
+    "/health/live": {"get": {"security": [], "responses": {"200": {"description": "Process available"}}}},
+    "/health/ready": {"get": {"security": [], "responses": {"200": {"description": "Schema ready"}, "503": {"description": "Schema unavailable"}}}},
+    "/v1/status": {"get": {"responses": {"200": {"description": "Operational state and IDs for recovery", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OperationalStatus"}}}}, "401": {"description": "Unauthorized"}}}},
+    "/v1/runs": {"post": {"requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RunRequest"}}}}, "responses": {"200": {"description": "Admitted or existing request", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RunState"}}}}, "409": {"description": "Busy", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RunState"}}}}, "422": {"description": "Invalid input"}, "503": {"description": "Configuration unavailable"}}}},
+    "/v1/runs/{run_id}": {"get": {"parameters": [{"in": "path", "name": "run_id", "required": true, "schema": {"type": "string", "format": "uuid"}}], "responses": {"200": {"description": "Run state", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RunState"}}}}, "404": {"description": "Unknown run"}}}},
+    "/v1/ticks/{kind}": {"post": {"parameters": [{"in": "path", "name": "kind", "required": true, "schema": {"type": "string", "enum": ["collection", "enrichment", "research", "bridge", "publication", "feedback"]}}], "responses": {"200": {"description": "Tick completed", "content": {"application/json": {"schema": {"type": "object", "required": ["kind", "processed"], "properties": {"kind": {"type": "string"}, "processed": {"type": "integer", "minimum": 0}}}}}}, "503": {"description": "Tick dependency unavailable"}}}}
+  },
+  "components": {
+    "securitySchemes": {"bearer": {"type": "http", "scheme": "bearer"}},
+    "schemas": {
+      "OperationalStatus": {"type": "object", "required": ["environment", "fixture", "active_run", "collection", "enrichment_backlog", "jobs", "publication_failures"], "properties": {"environment": {"enum": ["DEVELOPMENT", "TEST", "PRODUCTION"]}, "fixture": {"type": "boolean"}, "active_run": {"anyOf": [{"type": "null"}, {"$ref": "#/components/schemas/RunState"}]}, "collection": {"type": "array", "items": {"type": "object"}}, "enrichment_backlog": {"type": "object"}, "jobs": {"type": "array", "items": {"type": "object"}}, "publication_failures": {"type": "array", "items": {"type": "object"}}}},
+      "RunRequest": {"type": "object", "additionalProperties": false, "required": ["request_id", "requested_at", "requested_by", "environment"], "properties": {"request_id": {"type": "string", "format": "uuid"}, "requested_at": {"type": "string", "format": "date-time"}, "requested_by": {"type": "string", "minLength": 1, "maxLength": 200}, "environment": {"enum": ["DEVELOPMENT", "TEST", "PRODUCTION"]}}},
+      "RunState": {"type": "object", "required": ["request_id", "phase", "outcome", "delivery_status", "archive_status", "updated_at"], "properties": {"request_id": {"type": "string", "format": "uuid"}, "run_id": {"type": ["string", "null"], "format": "uuid"}, "phase": {"type": "string"}, "outcome": {"type": ["string", "null"]}, "delivery_status": {"type": ["string", "null"]}, "archive_status": {"type": ["string", "null"]}, "updated_at": {"type": "string", "format": "date-time"}}}
+    }
+  }
+}

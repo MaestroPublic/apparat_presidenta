@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pa:adapters:v1",
+  "title": "PA outbound adapter contracts",
+  "$defs": {
+    "timestamp": {"type": "string", "format": "date-time"},
+    "source": {
+      "type": "object",
+      "required": ["key", "domain", "source_url", "parser_key"],
+      "properties": {
+        "key": {"type": "string", "minLength": 1},
+        "domain": {"enum": ["fed", "public", "timely", "insider"]},
+        "source_url": {"type": "string", "format": "uri", "pattern": "^https://"},
+        "parser_key": {"enum": ["rss_generic", "json_items", "firefox_cards"]},
+        "parser_options": {
+          "type": "object",
+          "properties": {
+            "max_items": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 100},
+            "allow_link_identity": {"type": "boolean", "default": false},
+            "items_path": {"type": "string", "default": "items", "description": "Dotted object path. Use an empty string for a top-level array."},
+            "id_fields": {"type": "array", "minItems": 1, "default": ["id"], "items": {"type": "string", "minLength": 1}},
+            "url_field": {"type": "string", "default": "url"},
+            "published_at_field": {"type": "string", "default": "published_at"},
+            "token_env": {"type": "string", "pattern": "^PA_SOURCE_[A-Z0-9_]+_TOKEN$"},
+            "user_agent": {"type": "string"},
+            "item_selector": {"type": "string", "minLength": 1},
+            "id_attribute": {"type": "string", "minLength": 1},
+            "title_selector": {"type": "string"},
+            "link_selector": {"type": "string", "default": "a[href]"}
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"parser_key": {"const": "firefox_cards"}}, "required": ["parser_key"]},
+          "then": {
+            "properties": {
+              "parser_options": {"required": ["item_selector", "id_attribute"], "not": {"required": ["token_env"]}}
+            },
+            "required": ["parser_options"]
+          }
+        }
+      ]
+    },
+    "source_response": {
+      "type": "object",
+      "required": ["body", "body_encoding", "content_type", "observed_at", "items", "issues", "error"],
+      "additionalProperties": false,
+      "properties": {
+        "body": {"type": "string"},
+        "body_encoding": {"enum": ["utf-8", "base64"]},
+        "content_type": {"type": "string"},
+        "observed_at": {"$ref": "#/$defs/timestamp"},
+        "error": {"enum": [null, "PARSER_FAILED"]},
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code"],
+            "properties": {
+              "code": {"enum": ["COLLECTION_LIMIT_REACHED", "FIREFOX_CLEANUP_FAILED", "FIREFOX_EXTRACTION_FAILED", "INVALID_ITEM_URL", "MISSING_OR_INVALID_ITEM_ID"]},
+              "index": {"type": "integer", "minimum": 0},
+              "limit": {"type": "integer", "minimum": 1}
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["external_id", "source_url", "published_at", "payload"],
+            "properties": {
+              "external_id": {"type": "string", "minLength": 1, "maxLength": 1024},
+              "source_url": {"type": "string", "format": "uri"},
+              "published_at": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/timestamp"}]},
+              "payload": {}
+            }
+          }
+        }
+      }
+    },
+    "model_config": {
+      "type": "object",
+      "required": ["endpoint", "model"],
+      "properties": {
+        "endpoint": {"type": "string", "format": "uri"},
+        "model": {"type": "string", "minLength": 1},
+        "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 600, "default": 60},
+        "token_env": {"type": "string", "pattern": "^PA_MODEL_[A-Z0-9_]+_TOKEN$"},
+        "temperature": {"type": "number", "minimum": 0, "maximum": 1, "default": 0},
+        "max_tokens": {"type": "integer", "minimum": 1},
+        "context_window": {"type": "integer", "minimum": 1}
+      }
+    },
+    "ohlcv_query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["instrument_id", "exchange", "as_of", "lookback"],
+      "properties": {
+        "instrument_id": {"type": "string", "minLength": 1},
+        "exchange": {"type": "string", "minLength": 1},
+        "as_of": {"$ref": "#/$defs/timestamp"},
+        "lookback": {"type": "integer", "minimum": 50, "maximum": 5000}
+      }
+    },
+    "ohlcv_response": {
+      "type": "object",
+      "description": "The exchange and instrument must match the request. Bar timestamps must be strictly increasing and no later than as_of or observed_at. The newest bar must satisfy the configured maximum age.",
+      "required": ["instrument_id", "exchange", "interval", "timezone", "currency", "adjustment_basis", "source", "observed_at", "bars"],
+      "properties": {
+        "instrument_id": {"type": "string", "minLength": 1},
+        "exchange": {"type": "string", "minLength": 1},
+        "interval": {"type": "string", "minLength": 1},
+        "timezone": {"type": "string", "minLength": 1},
+        "currency": {"type": "string", "minLength": 1},
+        "adjustment_basis": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1},
+        "observed_at": {"$ref": "#/$defs/timestamp"},
+        "coverage": {
+          "description": "Optional provider assertion of complete sessions over the given window. Delayed feedback uses it when certifying a terminal observation.",
+          "type": "object",
+          "required": ["complete_from", "complete_through"],
+          "additionalProperties": false,
+          "properties": {"complete_from": {"$ref": "#/$defs/timestamp"}, "complete_through": {"$ref": "#/$defs/timestamp"}}
+        },
+        "bars": {
+          "type": "array",
+          "minItems": 50,
+          "maxItems": 5000,
+          "items": {
+            "type": "object",
+            "required": ["timestamp", "open", "high", "low", "close", "volume"],
+            "properties": {
+              "timestamp": {"$ref": "#/$defs/timestamp"},
+              "open": {"type": "number", "exclusiveMinimum": 0},
+              "high": {"type": "number", "exclusiveMinimum": 0},
+              "low": {"type": "number", "exclusiveMinimum": 0},
+              "close": {"type": "number", "exclusiveMinimum": 0},
+              "volume": {"type": "number", "minimum": 0}
+            }
+          }
+        }
+      }
+    },
+    "rocket_receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["message_id", "room_id", "confirmed", "confirmed_at"],
+      "properties": {
+        "message_id": {"type": "string", "minLength": 1},
+        "room_id": {"type": "string", "minLength": 1},
+        "confirmed": {"const": true},
+        "confirmed_at": {"$ref": "#/$defs/timestamp"}
+      }
+    },
+    "archive_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "size"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "size": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

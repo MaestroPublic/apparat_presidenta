@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# PostgreSQL records SHA-256 for each applied migration file.
+/pa-backend/migrations/*.sql text eol=lf
+# Keep supplied historical compatibility fixtures byte-for-byte.
+/03_DATABASE/** -text
