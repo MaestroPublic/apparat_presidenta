@@ -53,6 +53,14 @@ spec:
         app.kubernetes.io/component: main
     spec:
       automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: n8n-main
           image: docker.n8n.io/n8nio/n8n:2.49.7
@@ -69,6 +77,18 @@ spec:
             httpGet:
               path: /healthz/readiness
               port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: n8n-home
+              mountPath: /home/node/.n8n
+            - name: n8n-cache
+              mountPath: /home/node/.cache
+            - name: n8n-tmp
+              mountPath: /tmp
           resources:
             requests:
               cpu: 100m
@@ -76,6 +96,16 @@ spec:
             limits:
               cpu: "2"
               memory: 1Gi
+      volumes:
+        - name: n8n-home
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: n8n-cache
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: n8n-tmp
+          emptyDir:
+            sizeLimit: 256Mi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -94,6 +124,14 @@ spec:
         app.kubernetes.io/component: worker
     spec:
       automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: n8n-worker
           image: docker.n8n.io/n8nio/n8n:2.49.7
@@ -110,6 +148,16 @@ spec:
             httpGet:
               path: /healthz/readiness
               port: health
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: n8n-home
+              mountPath: /home/node/.n8n
+            - name: n8n-tmp
+              mountPath: /tmp
           resources:
             requests:
               cpu: 100m
@@ -117,3 +165,10 @@ spec:
             limits:
               cpu: "2"
               memory: 1Gi
+      volumes:
+        - name: n8n-home
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: n8n-tmp
+          emptyDir:
+            sizeLimit: 256Mi

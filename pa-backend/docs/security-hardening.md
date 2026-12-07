@@ -4,6 +4,8 @@ Keep a recovery session available and change one host or service at a time. The 
 
 ## 1. Inventory and recovery
 
+The owner can run `sudo bash pa-backend/tools/owner_security_audit.sh` from a reviewed checkout on each Debian host. It prints a summary without raw firewall rules, addresses, credentials, or backup locations. Add the owner-confirmed facts printed at the end. Use the detailed local checks below when preparing the maintenance change. A summarized firewall policy alone cannot establish reachability.
+
 Run the following on each Debian host. Run the `sudo` lines from the owner's terminal. They inspect the current configuration. Keep their output local and share a summary without addresses or credentials. Check the actual ruleset even if the firewall service is inactive because k3s and Tailscale install runtime rules. [K3s networking requirements](https://docs.k3s.io/installation/requirements#inbound-rules-for-k3s-nodes) · [Tailscale netfilter modes](https://tailscale.com/docs/reference/netfilter-modes)
 
 ```bash
